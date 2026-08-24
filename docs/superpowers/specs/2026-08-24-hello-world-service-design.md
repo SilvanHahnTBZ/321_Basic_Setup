@@ -6,15 +6,15 @@ Service 1 läuft eigenständig, beantwortet `GET /hello` mit dem Text `Hello` un
 
 ## Technologie
 
-Der Service wird mit Python 3 und ausschließlich mit der Standardbibliothek umgesetzt. Das bisher praktisch leere Repository gibt keine bestehende Technologie vor. Die Standardbibliothek hält Installation und Betrieb einfach und vermeidet externe Abhängigkeiten.
+Der Service wird mit Node.js und ausschließlich mit eingebauten Modulen umgesetzt. Das bisher praktisch leere Repository gibt keine bestehende Technologie vor; Node.js ist in der Entwicklungsumgebung bereits verfügbar. Eingebaute Module halten Installation und Betrieb einfach und vermeiden externe Abhängigkeiten.
 
 ## Architektur und Komponenten
 
-- `service.py` enthält den HTTP-Server, die Konfigurationsauswertung und das Polling.
-- Ein `ThreadingHTTPServer` lauscht standardmäßig auf Port `8081`.
+- `service.js` enthält den HTTP-Server, die Konfigurationsauswertung und das Polling.
+- Ein Node.js-HTTP-Server lauscht standardmäßig auf Port `8081`.
 - Der Request-Handler liefert ausschließlich für `GET /hello` den Status `200`, Content-Type `text/plain; charset=utf-8` und den Body `Hello`. Andere Pfade liefern `404`.
-- Ein Daemon-Hintergrund-Thread pollt Service 2 und Service 3. Der HTTP-Server bleibt unabhängig von Fehlern im Polling verfügbar.
-- Die Tests verwenden Pythons `unittest` und benötigen ebenfalls keine Pakete von Drittanbietern.
+- Ein asynchroner Timer pollt Service 2 und Service 3. Der HTTP-Server bleibt unabhängig von Fehlern im Polling verfügbar.
+- Die Tests verwenden `node:test` und benötigen ebenfalls keine Pakete von Drittanbietern.
 
 ## Konfiguration
 
@@ -29,7 +29,7 @@ Abschließende Schrägstriche in Service-URLs werden entfernt, bevor `/hello` an
 
 ## Datenfluss
 
-Nach dem Start beginnt der Polling-Thread mit einer Polling-Runde. Für jeden der beiden konfigurierten Fremdservices ruft er `<Basis-URL>/hello` mit einem begrenzten Timeout auf. Danach wartet er das konfigurierte Intervall und wiederholt den Ablauf.
+Nach dem Start beginnt eine Polling-Runde. Für jeden der beiden konfigurierten Fremdservices ruft der Service `<Basis-URL>/hello` mit einem begrenzten Timeout auf. Ein Timer wiederholt den Ablauf im konfigurierten Intervall.
 
 Eine erfolgreiche Antwort wird mit Servicename, URL, HTTP-Status und Response-Text geloggt. HTTP-Fehler, Verbindungsfehler und Timeouts werden mit Servicename und Ursache geloggt. Jeder Aufruf wird separat behandelt, sodass ein Fehler bei Service 2 den Aufruf von Service 3 nicht verhindert und keine Ausnahme den Hauptserver beendet.
 
@@ -47,7 +47,7 @@ Zusätzlich wird der gestartete Service manuell mit einem HTTP-Aufruf geprüft.
 
 ## Dokumentation
 
-Die `README.md` erklärt Zweck, Voraussetzungen, Installation, Startbefehl, Port, Endpoint, Environment Variables, einen `curl`-Test und die Kommunikation mit Service 2 und Service 3. Beispiele werden für PowerShell angegeben.
+Die `README.md` erklärt Zweck, Voraussetzungen, Installation, Startbefehl, Port, Endpoint, Environment Variables, einen `curl`-Test und die Kommunikation mit Service 2 und Service 3. Beispiele für Node.js und PowerShell werden angegeben.
 
 ## Nicht enthalten
 
