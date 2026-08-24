@@ -94,3 +94,51 @@ node --test
 ```
 
 Auch die Tests verwenden nur Funktionen, die in Node.js enthalten sind.
+
+## Alle drei Services gemeinsam starten
+
+Das Skript `start-all.ps1` kann alle drei Repositories vorbereiten und die Services mit der richtigen Konfiguration starten.
+
+Zusätzliche Voraussetzungen:
+
+- Git
+- Node.js und npm
+- Python 3 für Service 2
+
+Start in PowerShell aus dem Repository von Service 1:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-all.ps1
+```
+
+Optional kann das Polling-Intervall geändert werden:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-all.ps1 -PollIntervalSeconds 2
+```
+
+Beim ersten Lauf werden die anderen Repositories automatisch nach `.local-services/service-2` und `.local-services/service-3` geklont. Bei späteren Läufen werden sie mit `git pull --ff-only` aktualisiert. Danach installiert das Skript die Abhängigkeiten von Service 3.
+
+Jeder Service wird in einem eigenen PowerShell-Fenster geöffnet:
+
+- Service 1 auf Port `8081`
+- Service 2 auf Port `8082`
+- Service 3 auf Port `8083`
+
+Die getrennten Fenster zeigen die Polling-Logs der jeweiligen Services. Die Services können mit `Ctrl+C` im jeweiligen Fenster oder durch Schließen des Fensters beendet werden.
+
+Nach dem Start prüft das Skript automatisch alle drei `/hello`-Endpoints. Der Test kann auch separat ausgeführt werden:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\test-all.ps1
+```
+
+Eine erfolgreiche Prüfung sieht so aus:
+
+```text
+[OK]   Service 1: HTTP 200: Hello
+[OK]   Service 2: HTTP 200: Hello
+[OK]   Service 3: HTTP 200: Hello
+```
+
+Fehlt Python 3 oder ein anderes benötigtes Werkzeug, stoppt `start-all.ps1` vor dem Klonen und Starten mit einer verständlichen Fehlermeldung. Das Skript installiert keine systemweiten Programme.
